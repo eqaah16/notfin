@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Classified Archive</title>
+
+	<style>
+		html, body {
+			margin: 0;
+			padding: 0;
+			background: #050505;
+			color: #d8d3c9;
+			font-family: "Courier New", monospace;
+		}
+
+		section {
+			width: 100%;
+			height: 100vh;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.intro {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+			background: #050505;
+		}
+
+		.title h1 {
+			font-family: Georgia, serif;
+			font-size: 80px;
+			letter-spacing: 4px;
+			margin: 0 0 40px;
+			color: #e8e1d4;
+		}
+
+		.title button {
+			background: transparent;
+			color: #d8d3c9;
+			border: 1px solid #d8d3c9;
+			padding: 15px 35px;
+			letter-spacing: 3px;
+			cursor: pointer;
+		}
+
+		.terminal {
+			display: none;
+			justify-content: center;
+			align-items: center;
+			background: #050505;
+		}
+
+		.terminal-text {
+			color: #7a2020;
+			letter-spacing: 5px;
+			font-size: 22px;
+			line-height: 3;
+		}
+
+		.map-screen {
+			display: none;
+			background: #050505;
+			color: #d8d3c9;
+		}
+
+		.map-title {
+			position: absolute;
+			left: 80px;
+			top: 90px;
+		}
+
+		.map-title h1 {
+			font-size: 28px;
+			letter-spacing: 4px;
+			margin: 0 0 15px;
+		}
+
+		.map-title p {
+			color: #888;
+			font-size: 14px;
+		}
+
+		.map-box {
+			position: absolute;
+			left: 50%;
+			top: 52%;
+			transform: translate(-50%, -50%);
+			width: 1000px;
+			height: 600px;
+			border: 1px solid rgba(216,211,201,0.25);
+		}
+
+		.sea-map {
+		width: 100%;
+		height: 100%;
+		}
+
+		.map-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+		.map-hit {
+			position: absolute;
+			width: 55px;
+			height: 55px;
+			border-radius: 50%;
+			background: transparent;
+			border: none;
+			cursor: pointer;
+		}
+
+		.map-hit:hover {
+			background: rgba(0, 255, 160, 0.18);
+			box-shadow: 0 0 30px rgba(0, 255, 160, 0.9);
+		}
+
+		/* adjust these until they sit on the glowing dots */
+		.thailand { left: 192px; top: 133px; }
+		.vietnam { left: 283px; top: 24px; }
+		.philippines { left: 539px; top: 121px; }
+		.malaysia { left: 214px; top: 315px; }
+		.brunei { left: 433px; top: 287px; }
+		.indonesia { left: 301px; top: 467px; }
+
+		.country-shape {
+			fill: rgba(216,211,201,0.12);
+			stroke: rgba(216,211,201,0.45);
+			stroke-width: 2;
+			cursor: pointer;
+			transition: 0.3s;
+		}
+
+		.country-shape:hover {
+			fill: rgba(122,32,32,0.55);
+			stroke: #7a2020;
+			filter: drop-shadow(0 0 12px rgba(122,32,32,0.8));
+		}
+
+		.sea-map text {
+			fill: rgba(216,211,201,0.75);
+			font-size: 16px;
+			letter-spacing: 3px;
+			font-family: "Courier New", monospace;
+			pointer-events: none;
+		}
+
+		.entity {
+			display: none;
+			background-image: url("bgstatic.jpeg");
+			background-size: cover;
+			background-position: center;
+		}
+
+		.entity::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: rgba(0,0,0,0.25);
+		}
+
+		.back-btn {
+		position: absolute;
+		top: 40px;
+		left: 40px;
+		z-index: 10;
+
+		background: rgba(5,5,5,0.6);
+		backdrop-filter: blur(10px);
+
+		border: 1px solid rgba(216,211,201,0.35);
+
+		color: #d8d3c9;
+
+		padding: 12px 18px;
+
+		font-family: "Courier New", monospace;
+		letter-spacing: 2px;
+
+		cursor: pointer;
+
+		transition: 0.3s;
+	}
+
+		.back-btn:hover {
+		border-color: #7a2020;
+		color: #7a2020;
+	}
+
+		.marker {
+			position: absolute;
+			left: 38%;
+			top: 55%;
+			z-index: 3;
+			color: #d8d3c9;
+			background: rgba(0,0,0,0.35);
+			border: 1px solid rgba(216,211,201,0.5);
+			padding: 10px 18px;
+			letter-spacing: 3px;
+			cursor: pointer;
+			animation: blink 1.4s infinite;
+		}
+
+		@keyframes blink {
+			0%, 100% { opacity: 1; }
+			50% { opacity: 0.3; }
+		}
+
+		.entity {
+		background-image:
+			url("kra.jpeg");
+
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		}
+
+		.entity-figure {
+		position: absolute;
+		left: 30%;
+		bottom: -40px;
+		height: 110vh;
+		opacity: 0;
+		z-index: 2;
+		transform: translateX(-50%) scale(0.8);
+		transition: opacity 2s ease, transform 2s ease;
+		}
+
+		.entity-figure.show {
+		opacity: 1;
+		transform: translateX(-50%) scale(1);
+		}
+
+		.info-panel {
+			position: absolute;
+			right: 80px;
+			bottom: 80px;
+			width: 420px;
+			z-index: 4;
+			opacity: 0;
+			transform: translateY(30px);
+			transition: all 0.8s ease;
+		}
+
+		.info-panel.show {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		.info-box, .tab-button, .tab-content {
+			background: rgba(5,5,5,0.35);
+			backdrop-filter: blur(12px);
+			border: 1px solid rgba(255,255,255,0.15);
+			padding: 22px;
+			margin-bottom: 12px;
+		}
+
+		.info-box h2 {
+			margin: 0 0 15px;
+			font-size: 18px;
+			color: #d8d3c9;
+			border-bottom: 1px solid #7a2020;
+		}
+
+		.info-box p {
+			margin: 6px 0;
+			font-size: 13px;
+			color: #b9b2a8;
+		}
+
+		.tab-button {
+			width: 100%;
+			color: #d8d3c9;
+			font-family: "Courier New", monospace;
+			text-align: left;
+			cursor: pointer;
+			letter-spacing: 2px;
+		}
+
+		.tab-button:hover {
+		color: #7a2020;
+		border-color: #7a2020;
+		}
+
+		.tab-content {
+			display: none;
+			color: #b9b2a8;
+			font-size: 14px;
+			line-height: 1.7;
+		}
+
+		.audio-btn {
+			position: absolute;
+			left: 70px;
+			bottom: 70px;
+			z-index: 4;
+			width: 90px;
+			height: 90px;
+			border-radius: 50%;
+			background: rgba(5,5,5,0.6);
+			border: 1px solid rgba(216,211,201,0.4);
+			color: #d8d3c9;
+			cursor: pointer;
+			font-size: 11px;
+			letter-spacing: 1px;
+		}
+
+		.reveal-prompt{
+	    position:absolute;
+
+	    top:50%;
+	    left:50%;
+
+	    transform:translate(-50%,-50%);
+
+	    font-family:"Courier New", monospace;
+	    text-align:center;
+	    font-size: 2rem;
+
+	    color:#d8d3c9;
+
+	    letter-spacing:3px;
+
+	    cursor:pointer;
+
+	    animation:pulse 2s infinite;
+		}
+
+		@keyframes pulse{
+	    0%{opacity:.3;}
+	    50%{opacity:1;}
+	    100%{opacity:.3;}
+		}
+	</style>
+</head>
+
+<body>
+
+	<section class="intro" id="intro">
+		<div class="title">
+			<h1>CLASSIFIED<br>SOUTHEAST ASIA</h1>
+			<button onclick="startArchive()">[ ENTER ARCHIVE ]</button>
+		</div>
+	</section>
+
+	<section class="terminal" id="terminal">
+		<div class="terminal-text" id="terminalText"></div>
+	</section>
+
+	<section class="map-screen" id="mapScreen">
+	<div class="map-title">
+		<h1>ARCHIVE MAP_</h1>
+		<p>Select a region to access entity files.</p>
+	</div>
+
+	<div class="map-box">
+	<img src="mappy.jpg" class="map-img">
+
+	<button class="map-hit thailand" onclick="openEntity('thailand')"></button>
+	<button class="map-hit vietnam" onclick="openEntity('vietnam')"></button>
+	<button class="map-hit philippines" onclick="openEntity('philippines')"></button>
+	<button class="map-hit malaysia" onclick="openEntity('malaysia')"></button>
+	<button class="map-hit brunei" onclick="openEntity('brunei')"></button>
+	<button class="map-hit indonesia" onclick="openEntity('indonesia')"></button>
+	</div>
+	</section>
+
+	<section class="entity" id="entity" onclick="revealEntity()">
+
+		<button class="back-btn" onclick="event.stopPropagation(); backToMap();">
+		← RETURN TO ARCHIVE
+		</button>
+
+		<div id="revealPrompt" class="reveal-prompt">
+		ENTITY DETECTED_
+		<br>
+		CLICK ANYWHERE TO REVEAL_
+		</div>
+
+		<img src="kra.png" class="entity-figure" id="entityFigure">
+
+		<button class="audio-btn" onclick="playEntityAudio()">RECOVERED<br>AUDIO</button>
+
+		<div class="info-panel" id="infoPanel">
+		
+		<div class="info-box">
+		<h2 id="entityTitle">ENTITY FILE #001_</h2>
+		<p id="entityDesignation">DESIGNATION: KRASUE</p>
+		<p id="entityRegion">REGION: THAILAND</p>
+		<p id="entityClass">CLASSIFICATION: NOCTURNAL SPIRIT</p>
+		<p id="entityStatus">STATUS: ACTIVE IN FOLKLORE</p>
+		</div>
+
+		<button class="tab-button" onclick="openTab('story')">+ FOLKLORE STORY</button>
+		
+		<div class="tab-content" id="story">
+		</div>
+
+		<button class="tab-button" onclick="openTab('footage')">+ REAL FOOTAGE</button>
+		
+		<div class="tab-content" id="footage">
+		<video width="100%" controls>
+		<source src="video/footage.mp4" type="video/mp4">
+		</video>
+		</div>
+		</div>
+
+		<audio id="entityAudio">
+			<source src="audio/entity-audio.mp3" type="audio/mpeg">
+		</audio>
+	</section>
+
+	<script>
+		function startArchive() {
+			document.getElementById("intro").style.display = "none";
+			document.getElementById("terminal").style.display = "flex";
+
+			const terminal = document.getElementById("terminalText");
+			const lines = [
+				"USER AUTHORIZATION REQUIRED_",
+				"INITIALIZING ARCHIVE...",
+				"LOADING ENTITY FILES...",
+				"VERIFYING ACCESS...",
+				"ACCESS GRANTED_"
+			];
+
+			let index = 0;
+			terminal.innerHTML = "";
+
+			const interval = setInterval(function () {
+				terminal.innerHTML += lines[index] + "<br><br>";
+				index++;
+
+				if (index === lines.length) {
+					clearInterval(interval);
+
+					setTimeout(function () {
+						document.getElementById("terminal").style.display = "none";
+						document.getElementById("mapScreen").style.display = "block";
+					}, 1200);
+				}
+			}, 900);
+		}
+
+		function revealEntity() {
+		document.getElementById("entityFigure").classList.add("show");
+		document.getElementById("infoPanel").classList.add("show");
+		document.getElementById("revealPrompt").style.display = "none";
+		}
+
+		function openTab(tabName) {
+			const tabs = document.querySelectorAll(".tab-content");
+			tabs.forEach(tab => tab.style.display = "none");
+
+			document.getElementById(tabName).style.display = "block";
+		}
+
+		function playEntityAudio() {
+			const audio = document.getElementById("entityAudio");
+			audio.play();
+		}
+
+		const entityData = {
+		thailand: {
+			bg: "kra.jpeg",
+			figure: "kra.png",
+			title: "ENTITY FILE #001_",
+			designation: "DESIGNATION: KRASUE",
+			region: "REGION: THAILAND",
+			classification: "CLASSIFICATION: NOCTURNAL SPIRIT",
+			status: "STATUS: ACTIVE IN FOLKLORE",
+			story: "The Krasue is a nocturnal spirit known in Southeast Asian folklore. It is often described as a floating female apparition seen in isolated rural areas at night."
+		},
+
+		malaysia: {
+			bg: "malaysia-bg.jpeg",
+			figure: "pontianak.png",
+			title: "ENTITY FILE #002_",
+			designation: "DESIGNATION: PONTIANAK",
+			region: "REGION: MALAYSIA",
+			classification: "CLASSIFICATION: FEMALE APPARITION",
+			status: "STATUS: ACTIVE IN ORAL TRADITION",
+			story: "The Pontianak is a spirit often connected to Malay folklore. It is commonly described as appearing near quiet roads, trees, or abandoned places at night."
+		},
+
+		indonesia: {
+			bg: "indonesia-bg.jpeg",
+			figure: "kuntilanak.png",
+			title: "ENTITY FILE #003_",
+			designation: "DESIGNATION: GENDERUWO",
+			region: "REGION: INDONESIA",
+			classification: "CLASSIFICATION: FOREST ENTITY",
+			status: "STATUS: FREQUENTLY REPORTED",
+			story: "The Kuntilanak is one of Indonesia’s most well-known supernatural figures, often appearing in stories related to remote villages and night-time encounters."
+		},
+
+		philippines: {
+			bg: "philippines-bg.jpeg",
+			figure: "aswang.png",
+			title: "ENTITY FILE #004_",
+			designation: "DESIGNATION: ASWANG",
+			region: "REGION: PHILIPPINES",
+			classification: "CLASSIFICATION: SHAPESHIFTER",
+			status: "STATUS: WIDELY REPORTED IN FOLKLORE",
+			story: "The Aswang is a shapeshifting creature from Philippine folklore. Stories describe it as blending into human communities during the day and transforming at night."
+		},
+
+		vietnam: {
+			bg: "vietnam-bg.jpeg",
+			figure: "vietnam-entity.png",
+			title: "ENTITY FILE #005_",
+			designation: "DESIGNATION: TO BE UPDATED",
+			region: "REGION: VIETNAM",
+			classification: "CLASSIFICATION: UNKNOWN",
+			status: "STATUS: ARCHIVE INCOMPLETE",
+			story: "This file is currently under archival review."
+		},
+
+		brunei: {
+			bg: "poch.jpeg",
+			figure: "brunei-entity.png",
+			title: "ENTITY FILE #006_",
+			designation: "DESIGNATION: POCONG",
+			region: "REGION: BRUNEI",
+			classification: "CLASSIFICATION: RESTLESS SPIRIT",
+			status: "STATUS: ACTIVE IN FOLKLORE",
+			story: "This file is currently under archival review."
+		}
+	};
+
+	function openEntity(country) {
+		const data = entityData[country];
+
+		document.getElementById("mapScreen").style.display = "none";
+		document.getElementById("entity").style.display = "block";
+
+		document.getElementById("entity").style.backgroundImage = `url("${data.bg}")`;
+		document.getElementById("entityFigure").src = data.figure;
+
+		document.getElementById("entityTitle").innerText = data.title;
+		document.getElementById("entityDesignation").innerText = data.designation;
+		document.getElementById("entityRegion").innerText = data.region;
+		document.getElementById("entityClass").innerText = data.classification;
+		document.getElementById("entityStatus").innerText = data.status;
+		document.getElementById("story").innerText = data.story;
+	}
+		function backToMap() {
+		document.getElementById("entity").style.display = "none";
+		document.getElementById("mapScreen").style.display = "block";
+
+		document.getElementById("entityFigure").classList.remove("show");
+		document.getElementById("infoPanel").classList.remove("show");
+
+		document.getElementById("revealPrompt").style.display = "block";
+
+		const tabs = document.querySelectorAll(".tab-content");
+		tabs.forEach(tab => tab.style.display = "none");
+		}
+
+	</script>
+
+</body>
+</html>
